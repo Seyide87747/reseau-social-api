@@ -164,5 +164,6 @@ return [
         'password' => 'mot de passe',
         'bio' => 'bio',
         'text' => 'texte',
+        'image' => 'image',
     ],
 ];
