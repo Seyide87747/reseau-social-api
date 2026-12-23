@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use App\Models\UserNotification;
 
 class PostController extends Controller
 {
@@ -62,9 +63,13 @@ class PostController extends Controller
         return response()->noContent();
     }
 
-    public function like(Request $request, Post $post)
+        public function like(Request $request, Post $post)
     {
-        $post->likedBy()->syncWithoutDetaching([$request->user()->id]);
+        $changes = $post->likedBy()->syncWithoutDetaching([$request->user()->id]);
+
+        if (! empty($changes['attached'])) {
+            UserNotification::notify($post->user_id, $request->user(), 'like', 'a aimé ta publication');
+        }
 
         return new PostResource($this->query($request)->findOrFail($post->id));
     }

@@ -7,6 +7,7 @@ use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use App\Models\UserNotification;
 
 class CommentController extends Controller
 {
@@ -27,7 +28,7 @@ class CommentController extends Controller
             'user_id' => $request->user()->id,
             'text' => $data['text'],
         ])->load('user');
-
+        UserNotification::notify($post->user_id, $request->user(), 'comment', 'a commenté ta publication');
         return (new CommentResource($comment))->response()->setStatusCode(201);
     }
 
