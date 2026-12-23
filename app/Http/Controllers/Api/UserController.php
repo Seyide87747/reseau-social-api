@@ -9,7 +9,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-
+use App\Models\UserNotification;
 class UserController extends Controller
 {
     /** Utilisateur avec ses compteurs et "isFollowing". */
@@ -81,7 +81,11 @@ class UserController extends Controller
             return response()->json(['message' => 'Vous ne pouvez pas vous suivre vous-même.'], 422);
         }
 
-        $me->following()->syncWithoutDetaching([$user->id]);
+                $changes = $me->following()->syncWithoutDetaching([$user->id]);
+
+        if (! empty($changes['attached'])) {
+            UserNotification::notify($user->id, $me, 'follow', "s'est abonné à toi");
+        }
 
         return new ProfileResource($this->profile($request, $user));
     }

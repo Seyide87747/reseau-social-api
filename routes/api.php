@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\NotificationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -19,14 +21,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
     Route::delete('/posts/{post}/like', [PostController::class, 'unlike']);
     Route::put('/me', [UserController::class, 'update']);
-Route::get('/users/search', [UserController::class, 'search']); // avant /users/{user}
-Route::get('/users/{user}', [UserController::class, 'show']);
-Route::post('/users/{user}/follow', [UserController::class, 'follow']);
-Route::delete('/users/{user}/follow', [UserController::class, 'unfollow']);
-Route::get('/users/{user}/followers', [UserController::class, 'followers']);
-Route::get('/users/{user}/following', [UserController::class, 'following']);
+    Route::get('/users/search', [UserController::class, 'search']); // avant /users/{user}
+    Route::get('/users/{user}', [UserController::class, 'show']);
+    Route::post('/users/{user}/follow', [UserController::class, 'follow']);
+    Route::delete('/users/{user}/follow', [UserController::class, 'unfollow']);
+    Route::get('/users/{user}/followers', [UserController::class, 'followers']);
+    Route::get('/users/{user}/following', [UserController::class, 'following']);
 
-Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
-Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
-Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
+    Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
+    Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
+    Route::get('/conversations', [MessageController::class, 'conversations']);
+    Route::get('/messages/{user}', [MessageController::class, 'index']);
+    Route::post('/messages/{user}', [MessageController::class, 'store']);
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read']);
 });
