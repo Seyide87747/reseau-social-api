@@ -5,7 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     libzip-dev \
     && docker-php-ext-install pdo_mysql bcmath opcache zip \
-    && a2enmod rewrite \
+    && rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* \
+    && a2enmod mpm_prefork rewrite \
     && rm -rf /var/lib/apt/lists/*
 
 # Limites d'upload cohérentes avec la validation Laravel (4 Mo)

@@ -35,4 +35,7 @@ done
 php artisan config:cache
 php artisan route:cache
 
+# S'assurer qu'un seul MPM Apache est actif (prefork requis pour mod_php)
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+
 exec apache2-foreground
