@@ -19,7 +19,7 @@ class UserController extends Controller
 
         return User::withCount(['followers', 'following', 'posts'])
             ->withExists([
-                'followers as is_following' => fn ($q) => $q->where('users.id', $meId),
+                'followers as is_following' => fn ($q) => $q->where('follows.follower_id', $meId),
             ])
             ->findOrFail($user->id);
     }

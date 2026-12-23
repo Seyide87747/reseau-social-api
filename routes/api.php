@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\UploadController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/images/{filename}', [UploadController::class, 'show'])
+    ->where('filename', '[A-Za-z0-9._-]+');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
