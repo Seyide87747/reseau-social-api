@@ -87,9 +87,11 @@ class SocialApiTest extends TestCase
         $this->putJson('/api/me', [
             'username' => 'loic_dev',
             'bio' => 'Développeur Flutter & Laravel',
+            'photoUrl' => 'http://localhost:8000/api/images/avatar.png',
         ])->assertOk()
             ->assertJsonPath('username', 'loic_dev')
-            ->assertJsonPath('bio', 'Développeur Flutter & Laravel');
+            ->assertJsonPath('bio', 'Développeur Flutter & Laravel')
+            ->assertJsonPath('photoUrl', 'http://localhost:8000/api/images/avatar.png');
     }
 
     public function test_search_users_filters_by_username_and_escapes_wildcards(): void

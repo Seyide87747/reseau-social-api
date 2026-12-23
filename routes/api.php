@@ -9,8 +9,10 @@ use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\UploadController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
 Route::get('/images/{filename}', [UploadController::class, 'show'])
     ->where('filename', '[A-Za-z0-9._-]+');
 
@@ -26,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/me', [UserController::class, 'update']);
     Route::get('/users/search', [UserController::class, 'search']); // avant /users/{user}
     Route::get('/users/{user}', [UserController::class, 'show']);
+    Route::get('/users/{user}/posts', [PostController::class, 'userPosts']);
     Route::post('/users/{user}/follow', [UserController::class, 'follow']);
     Route::delete('/users/{user}/follow', [UserController::class, 'unfollow']);
     Route::get('/users/{user}/followers', [UserController::class, 'followers']);
@@ -39,5 +42,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/messages/{user}', [MessageController::class, 'store']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read']);
-    Route::post('/uploads', [UploadController::class, 'store']);
+    Route::post('/uploads', [UploadController::class, 'store'])->middleware('throttle:20,1');
 });

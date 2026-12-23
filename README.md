@@ -56,6 +56,7 @@ Le token est renvoyé par `register` et `login`.
 | `GET /api/me` | Utilisateur connecté |
 | `PUT /api/me` | Modifier `username`, `bio`, `photoUrl` |
 | `GET /api/users/{id}` | Profil et compteurs |
+| `GET /api/users/{id}/posts` | Publications d'un utilisateur (20 par page) |
 | `GET /api/users/search?q=` | Recherche d'utilisateurs |
 | `GET /api/posts?page=1` | Fil d'actualité (20 par page) |
 | `POST /api/posts` | Créer : `text`, `imageUrl` facultatif |
@@ -75,8 +76,19 @@ Le token est renvoyé par `register` et `login`.
 | `POST /api/messages/{userId}` | Envoyer : `text` |
 | `GET /api/notifications` | Notifications (30 par page) |
 | `POST /api/notifications/{id}/read` | Marquer comme lue |
+| `POST /api/uploads` | Upload d'image (`image` jpg/jpeg/png/webp, 4 Mo max) |
+| `GET /api/images/{filename}` | Servir une image uploadée (compatible CORS) |
 
 Les notifications (`like`, `comment`, `follow`, `message`) sont créées automatiquement.
+
+## Tests et déploiement
+
+```bash
+php artisan storage:link
+php artisan test
+```
+
+Voir [DEPLOYMENT.md](DEPLOYMENT.md) pour la mise en production (`APP_URL`, `CORS_ALLOWED_ORIGINS`, HTTPS, caches Laravel).
 
 ## Exemple
 

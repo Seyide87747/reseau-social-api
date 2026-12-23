@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
-use Illuminate\Http\Request;
+use App\Models\User;
 use App\Models\UserNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -25,6 +27,16 @@ class PostController extends Controller
     public function index(Request $request)
     {
         $posts = $this->query($request)->latest()->paginate(20);
+
+        return PostResource::collection($posts);
+    }
+
+    public function userPosts(Request $request, User $user)
+    {
+        $posts = $this->query($request)
+            ->where('user_id', $user->id)
+            ->latest()
+            ->paginate(20);
 
         return PostResource::collection($posts);
     }
@@ -58,7 +70,19 @@ class PostController extends Controller
             return response()->json(['message' => 'Action non autorisée.'], 403);
         }
 
+        $imageUrl = $post->image_url;
         $post->delete();
+
+        if ($imageUrl) {
+            $path = (string) parse_url($imageUrl, PHP_URL_PATH);
+            if (preg_match('#/(?:api|storage)/images/([A-Za-z0-9._-]+)$#', $path, $matches)) {
+                $relative = 'images/'.$matches[1];
+                $stillUsed = Post::where('image_url', $imageUrl)->exists();
+                if (! $stillUsed && Storage::disk('public')->exists($relative)) {
+                    Storage::disk('public')->delete($relative);
+                }
+            }
+        }
 
         return response()->noContent();
     }

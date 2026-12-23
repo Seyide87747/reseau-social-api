@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -91,5 +92,40 @@ class PostApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.id', (string) $post->id)
             ->assertJsonPath('data.text', 'Bonjour');
+    }
+
+    public function test_user_posts_returns_only_posts_by_given_user(): void
+    {
+        $alice = User::factory()->create(['username' => 'alice']);
+        $bob = User::factory()->create(['username' => 'bob']);
+
+        Post::create(['user_id' => $alice->id, 'text' => 'Post Alice']);
+        Post::create(['user_id' => $bob->id, 'text' => 'Post Bob']);
+
+        Sanctum::actingAs($alice);
+
+        $this->getJson("/api/users/{$alice->id}/posts")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.text', 'Post Alice');
+    }
+
+    public function test_deleting_post_also_deletes_uploaded_image_file(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('images/cleanup.png', 'fake-image-bytes');
+
+        $author = User::factory()->create();
+        $post = Post::create([
+            'user_id' => $author->id,
+            'text' => 'Avec image',
+            'image_url' => 'http://localhost:8000/api/images/cleanup.png',
+        ]);
+
+        Sanctum::actingAs($author);
+
+        $this->deleteJson("/api/posts/{$post->id}")->assertNoContent();
+
+        Storage::disk('public')->assertMissing('images/cleanup.png');
     }
 }
