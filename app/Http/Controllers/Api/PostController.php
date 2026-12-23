@@ -15,7 +15,7 @@ class PostController extends Controller
         $userId = $request->user()->id;
 
         return Post::with('user')
-            ->withCount('likedBy')
+            ->withCount(['likedBy', 'comments'])
             ->withExists([
                 'likedBy as liked_by_me' => fn ($q) => $q->where('users.id', $userId),
             ]);

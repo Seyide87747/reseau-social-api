@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\UserController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -16,4 +18,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
     Route::delete('/posts/{post}/like', [PostController::class, 'unlike']);
+    Route::put('/me', [UserController::class, 'update']);
+Route::get('/users/search', [UserController::class, 'search']); // avant /users/{user}
+Route::get('/users/{user}', [UserController::class, 'show']);
+Route::post('/users/{user}/follow', [UserController::class, 'follow']);
+Route::delete('/users/{user}/follow', [UserController::class, 'unfollow']);
+Route::get('/users/{user}/followers', [UserController::class, 'followers']);
+Route::get('/users/{user}/following', [UserController::class, 'following']);
+
+Route::get('/posts/{post}/comments', [CommentController::class, 'index']);
+Route::post('/posts/{post}/comments', [CommentController::class, 'store']);
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy']);
 });

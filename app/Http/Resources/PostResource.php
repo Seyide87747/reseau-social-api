@@ -14,7 +14,7 @@ class PostResource extends JsonResource
             'text' => $this->text,
             'imageUrl' => $this->image_url ?? '',
             'likesCount' => (int) ($this->liked_by_count ?? 0),
-            'commentsCount' => 0, // sera calculé quand les commentaires existeront
+            'commentsCount' => (int) ($this->comments_count ?? 0),// sera calculé quand les commentaires existeront
             'likedByMe' => (bool) ($this->liked_by_me ?? false),
             'createdAt' => $this->created_at->getTimestamp() * 1000,
             'author' => [
